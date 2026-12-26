@@ -6,6 +6,7 @@
 """Draws the artwork in this folder.
 
 To add a tool, add a line to STACK, then run:  uv run assets/build.py
+That also updates the picture's description in the README.
 Each entry is "Label": "icon", where icon is a simpleicons.org slug, a URL to a
 one-color SVG, or "=XX" to print the letters XX instead of a logo.
 """
@@ -24,8 +25,10 @@ from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 
 DEVICON = "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.17.0/icons/"
+LOBE = "https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/"
+ORCA = "https://cdn.jsdelivr.net/gh/stablyai/orca@b093a5ab9672d3ff275d9d666a70b0f29ab41671/resources/logo.svg"
 
-# One lane per entry, in the order the lanes leave the trunk.
+# One lane per group, in the order the lanes leave the trunk. Each needs a shade in COLORS.
 STACK = {
     "Languages": {
         "TypeScript": "typescript",
@@ -43,6 +46,21 @@ STACK = {
         "HCL": "=HCL",
         "C": "c",
     },
+    "AI": {
+        "Claude": "claude",
+        "Claude Code": "claudecode",
+        "OpenAI": LOBE + "openai.svg",
+        "Codex": LOBE + "codex.svg",
+        "Grok": LOBE + "grok.svg",
+        "Cursor": "cursor",
+        "VS Code": DEVICON + "vscode/vscode-plain.svg",
+        "Orca": ORCA,
+        "OpenCode": "opencode",
+        "Gemini": "googlegemini",
+        "Ollama": "ollama",
+        "MCP": "modelcontextprotocol",
+        "AI SDK": "vercel",
+    },
     "Frontend": {
         "React": "react",
         "Next.js": "nextdotjs",
@@ -53,9 +71,11 @@ STACK = {
         "TanStack": "tanstack",
         "Tailwind CSS": "tailwindcss",
         "shadcn/ui": "shadcnui",
+        "Base UI": "baseui",
         "DaisyUI": "daisyui",
         "Motion": "https://cdn.jsdelivr.net/gh/pheralb/svgl@main/static/library/motion.svg",
         "Bootstrap": "bootstrap",
+        "WXT": "wxt",
     },
     "Backend": {
         "Node.js": "nodedotjs",
@@ -65,8 +85,7 @@ STACK = {
         "FastAPI": "fastapi",
         "Payload CMS": "payloadcms",
         "Better Auth": "betterauth",
-        "MCP": "modelcontextprotocol",
-        "AI SDK": "vercel",
+        "Zod": "zod",
         "Stripe": "stripe",
     },
     "Infrastructure": {
@@ -86,9 +105,12 @@ STACK = {
         "Bun": "bun",
         "pnpm": "pnpm",
         "uv": "uv",
+        "Biome": "biome",
         "Vitest": "vitest",
         "Jest": "jest",
+        "Testing Library": "testinglibrary",
         "Playwright": DEVICON + "playwright/playwright-plain.svg",
+        "Selenium": "selenium",
         "pytest": "pytest",
         "xUnit": "=xU",
     },
@@ -98,6 +120,7 @@ STACK = {
         "SQLite": "sqlite",
         "SQL Server": DEVICON + "microsoftsqlserver/microsoftsqlserver-plain.svg",
         "Redis": "redis",
+        "Dexie": "=Dx",
         "Drizzle": "drizzle",
         "TypeORM": "typeorm",
     },
@@ -106,11 +129,11 @@ STACK = {
 HELLO = "Hey there, I’m Chris."
 ABOUT = "Full stack engineer building self-hosted, privacy-focused, open-source tools."
 
-# Six shades per theme. The first is the outer edge of every letter, and the first lane.
+# One shade per lane. The first is the outer edge of every letter, and the first lane.
 # "icon" is for the small project icons, in shades that work on dark and light alike.
 COLORS = {
-    "dark": ["#e6ecf2", "#c8cfd7", "#aab3be", "#8d98a4", "#717e8c", "#576574"],
-    "light": ["#1f2730", "#323b44", "#454f5a", "#5a6570", "#707b87", "#86929f"],
+    "dark": ["#e6ecf2", "#cdd4db", "#b4bcc6", "#9ba5b1", "#848f9c", "#6d7a88", "#576574"],
+    "light": ["#1f2730", "#2f3841", "#3f4853", "#4f5a65", "#616c78", "#747f8b", "#86929f"],
     "icon": ["#667381", "#84919f", "#a2b0be"],
 }
 # The commit on each i, and the one that runs down the branches.
@@ -262,7 +285,10 @@ class Art:
             url = icon if "/" in icon else f"https://cdn.jsdelivr.net/npm/simple-icons@16.41.0/icons/{icon}.svg"
             svg = fetch(url).decode()
             box = [float(v) for v in re.search(r'viewBox="([^"]+)"', svg)[1].split()]
-            self.defs[key] = (" ".join(re.findall(r'<path[^>]*?\sd="([^"]+)"', svg)), box)
+            if moved := re.search(r'<g[^>]*transform="translate\(([-\d.]+)[ ,]+([-\d.]+)\)"', svg):
+                box[0], box[1] = box[0] - float(moved[1]), box[1] - float(moved[2])
+            rule = ' fill-rule="evenodd"' if "evenodd" in svg else ""
+            self.defs[key] = (" ".join(re.findall(r'<path[^>]*?\sd="([^"]+)"', svg)), box, rule)
         return key, self.defs[key][1]
 
     def node(self, x, y, r, icon, lane, start):
@@ -274,7 +300,7 @@ class Art:
             self.add(f'<g fill="{mark}" transform="translate({x - w / 2:.1f} {y + r * 0.27:.1f}) scale({k:.4f})">{glyphs}</g></g>')
             return
         key, (bx, by, bw, bh) = self.logo(icon)
-        k = r * (1.36 if bw > bh * 1.8 else 1.14) / max(bw, bh)
+        k = r * (1.36 if bw > bh * 1.5 else 1.14) / max(bw, bh)
         self.add(f'<use href="#{key}" fill="{mark}" transform="translate({x - (bx + bw / 2) * k:.2f} {y - (by + bh / 2) * k:.2f}) scale({k:.4f})"/></g>')
 
     def stroke(self, d, color, width, start=0.0, took=0.0):
@@ -304,7 +330,7 @@ class Art:
 
     def stack(self, tail, w, place, start, speed, size):
         """Runs each color down the tail of the g, then out along its own rows of tools."""
-        lane, routes = w / 6, []
+        lane, routes = w / len(STACK), []
         for i, (title, tools) in enumerate(STACK.items()):
             routes += [(i, *row) for row in place(i, title, list(tools.items()), lambda i=i: tail.lane(w / 2 - lane * (i + 0.5)))]
         for i, line, _ in routes:
@@ -324,7 +350,8 @@ class Art:
                     self.text(lx, ly, label, points, middle=True, start=at + 0.08)
 
     def save(self, name, height, shown=1.0):
-        defs = "".join(f'<path id="{k}" d="{v if isinstance(v, str) else v[0]}"/>' for k, v in self.defs.items() if v)
+        shapes = [(k, v, "") if isinstance(v, str) else (k, v[0], v[2]) for k, v in self.defs.items() if v]
+        defs = "".join(f'<path id="{k}"{rule} d="{d}"/>' for k, d, rule in shapes)
         css = f"<style>{MOTION}</style>" if self.moving else ""
         svg = (
             f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {self.width} {height:.0f}" '
@@ -397,11 +424,11 @@ def wide(theme):
         return [(line, stops)]
 
     art.ribbon(bowl, outer, w)
-    art.stack(tail, w, place, 0.2, 640, w / 6 - 0.6)
+    art.stack(tail, w, place, 0.2, 640, w / len(STACK) - 0.6)
     art.word("itmotion", 2 + width + 11, base, w, tall, 11, 0.08)
     art.text(124, base + 47, HELLO, 21, 600, start=0.8)
     art.text(124, base + 74, ABOUT, 16.5, color="soft", start=0.95)
-    art.save(f"hero-{theme}.svg", first + 5 * pitch + 44)
+    art.save(f"hero-{theme}.svg", first + (len(STACK) - 1) * pitch + 44)
 
 
 def narrow(theme):
@@ -427,7 +454,7 @@ def narrow(theme):
         return rows
 
     art.ribbon(bowl, outer, w)
-    art.stack(tail, w, place, 0.2, 900, w / 6)
+    art.stack(tail, w, place, 0.2, 900, w / len(STACK))
     art.word("it", 1 + width + 5.5, base, w, tall, 5.5, 0.08)
     art.word("motion", 32, base + 86, w, tall, 5.5, 0.24)
     hello, about = HELLO.split(", "), ABOUT.replace("self-hosted, ", "self-hosted,|").split("|")
@@ -474,9 +501,18 @@ def icons():
     icon("coffee", (Line(7, 19, 90).go(11).turn(180, 11.5).go(11), -1, 11), (Line(36.4, 25, 0).go(1).turn(-180, 5).go(1), 1, 6), steam=(13, 18.5, 24))
 
 
+def describe():
+    """Lists the same tools in the README, for screen readers and for when the picture doesn't load."""
+    readme = HERE.parent / "README.md"
+    tools = " ".join(f"{title}: {', '.join(row)}." for title, row in STACK.items())
+    if readme.exists():
+        readme.write_text(re.sub(r'(alt="gitmotion\. )[^"]*', lambda m: f"{m[1]}{HELLO} {ABOUT} {tools}", readme.read_text(), count=1))
+
+
 if __name__ == "__main__":
     for theme in ("dark", "light"):
         wide(theme)
         narrow(theme)
     icons()
+    describe()
     (HERE / "blank.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>')
