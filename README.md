@@ -3,13 +3,10 @@
     <picture>
       <source media="(max-width: 640.98px), (min-width: 768px) and (max-width: 1050.98px)" srcset="assets/blank.svg">
       <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
-      <img src="assets/hero-light.svg" alt="gitmotion. Hey there, I’m Chris. Full stack engineer building self-hosted, privacy-focused, open-source tools. Languages: TypeScript, JavaScript, Python, C#, SQL, Go, Bash, HTML, CSS, Sass, GraphQL, Liquid, HCL, C. AI: Claude, Claude Code, OpenAI, Codex, Grok, Cursor, VS Code, Orca, OpenCode, Gemini, Ollama, MCP, AI SDK. Frontend: React, Next.js, React Native, Expo, Vue, Hydrogen, TanStack, Tailwind CSS, shadcn/ui, Base UI, DaisyUI, Motion, Bootstrap, WXT. Backend: Node.js, NestJS, Express, .NET, FastAPI, Payload CMS, Better Auth, Zod, Stripe. Infrastructure: Docker, Terraform, Cloudflare, AWS, Vercel, GitHub Actions, GitLab CI, Proxmox, Coolify, Dokploy. Tools and tests: Vite, Bun, pnpm, uv, Biome, Vitest, Jest, Testing Library, Playwright, Selenium, pytest, xUnit. Data: PostgreSQL, Supabase, SQLite, SQL Server, Redis, Dexie, Drizzle, TypeORM.">
-    </picture>
-    <picture>
-      <source media="(min-width: 641px) and (max-width: 767.98px), (min-width: 1051px)" srcset="assets/blank.svg">
-      <source media="(prefers-color-scheme: dark)" srcset="assets/hero-narrow-dark.svg">
-      <img src="assets/hero-narrow-light.svg" alt="">
-    </picture>
+      <img src="assets/hero-light.svg" alt="gitmotion. Hey there, I’m Chris. Full stack engineer building self-hosted, privacy-focused, open-source tools. Languages: TypeScript, JavaScript, Python, C#, SQL, Go, Bash, HTML, CSS, Sass, GraphQL, Liquid, HCL, C. AI: Claude, Claude Code, OpenAI, Codex, Grok, Cursor, VS Code, Orca, OpenCode, Gemini, Ollama, MCP, AI SDK. Frontend: React, Next.js, React Native, Expo, Vue, Hydrogen, TanStack, Tailwind CSS, shadcn/ui, Base UI, DaisyUI, Motion, Bootstrap, WXT. Backend: Node.js, NestJS, Express, .NET, FastAPI, Payload CMS, Better Auth, Zod, Stripe. Infrastructure: Docker, Terraform, Cloudflare, AWS, Vercel, GitHub Actions, GitLab CI, Proxmox, Coolify, Dokploy. Tools and tests: Vite, Bun, pnpm, uv, Biome, Vitest, Jest, Testing Library, Playwright, Selenium, pytest, xUnit. Data: PostgreSQL, Supabase, SQLite, SQL Server, Redis, Dexie, Drizzle, TypeORM."></picture><picture
+      ><source media="(min-width: 641px) and (max-width: 767.98px), (min-width: 1051px)" srcset="assets/blank.svg"
+      ><source media="(prefers-color-scheme: dark)" srcset="assets/hero-narrow-dark.svg"
+      ><img src="assets/hero-narrow-light.svg" alt=""></picture>
   </a>
 </p>
 
